@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Savor: Online Ordering & Reservations</title>
+    <!-- Tailwind CSS CDN for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font-awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Google Font for a professional look -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7fafc;
+        }
+        .menu-item-card {
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        }
+        .menu-item-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+        }
+        .tab-button.active {
+            background-color: #e2e8f0;
+            color: #374151;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+    <!-- Header -->
+    <header class="bg-white shadow-md py-4 px-6 fixed top-0 left-0 w-full z-10">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-3xl font-bold text-gray-800 tracking-tight">Savor</h1>
+            <div class="flex items-center space-x-4">
+                <button id="cart-button" class="bg-gray-200 text-gray-700 px-4 py-2 rounded-full font-medium transition duration-200 hover:bg-gray-300 relative">
+                    <i class="fas fa-shopping-cart mr-2"></i>
+                    <span class="hidden sm:inline">Cart</span>
+                    <span id="cart-count" class="absolute -top-2 -right-2 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">0</span>
+                </button>
+                <button id="admin-button" class="bg-yellow-500 text-white px-4 py-2 rounded-full font-medium transition duration-200 hover:bg-yellow-600">
+                    <i class="fas fa-user-shield mr-2"></i>
+                    <span class="hidden sm:inline">Admin</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 sm:px-6 py-28">
+
+        <!-- Restaurant Intro Section -->
+        <section class="mb-12 text-center">
+            <h2 class="text-4xl sm:text-5xl font-extrabold text-gray-900 mb-4 tracking-tight">Welcome to Savor</h2>
+            <p class="text-lg sm:text-xl text-gray-600 max-w-2xl mx-auto mb-6">
+                Discover a world of flavors. Browse our menu and place your order for a delicious meal, delivered right to your door.
+            </p>
+            <button id="reservation-button" class="bg-gray-800 text-white py-3 px-8 rounded-full font-bold text-lg transition duration-200 hover:bg-gray-700">
+                Book a Table
+            </button>
+        </section>
+
+        <!-- Menu Navigation Tabs -->
+        <section class="mb-12">
+            <div class="flex flex-wrap justify-center space-x-2 sm:space-x-4">
+                <button class="tab-button active bg-gray-200 text-gray-700 font-semibold py-2 px-4 rounded-full transition-colors duration-200 mb-2 sm:mb-0" data-category="all">All</button>
+                <button class="tab-button bg-white text-gray-700 font-medium py-2 px-4 rounded-full border border-gray-300 transition-colors duration-200 hover:bg-gray-100 mb-2 sm:mb-0" data-category="pizza">Pizzas</button>
+                <button class="tab-button bg-white text-gray-700 font-medium py-2 px-4 rounded-full border border-gray-300 transition-colors duration-200 hover:bg-gray-100 mb-2 sm:mb-0" data-category="burgers">Burgers</button>
+                <button class="tab-button bg-white text-gray-700 font-medium py-2 px-4 rounded-full border border-gray-300 transition-colors duration-200 hover:bg-gray-100 mb-2 sm:mb-0" data-category="drinks">Drinks</button>
+                <button class="tab-button bg-white text-gray-700 font-medium py-2 px-4 rounded-full border border-gray-300 transition-colors duration-200 hover:bg-gray-100 mb-2 sm:mb-0" data-category="desserts">Desserts</button>
+            </div>
+        </section>
+
+        <!-- Menu Items Grid -->
+        <section id="menu-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+            <!-- Menu items will be dynamically inserted here -->
+        </section>
+
+    </main>
+
+    <!-- Shopping Cart Modal -->
+    <div id="cart-modal" class="fixed inset-0 bg-gray-900 bg-opacity-50 z-50 hidden flex items-center justify-center">
+        <div class="bg-white rounded-2xl shadow-xl p-6 w-11/12 sm:w-3/4 lg:w-1/2 max-h-[80vh] flex flex-col">
+            <div class="flex justify-between items-center pb-4 border-b border-gray-200">
+                <h3 class="text-2xl font-bold text-gray-800">Your Cart</h3>
+                <button id="close-cart-modal" class="text-gray-400 hover:text-gray-600 transition-colors">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <div id="cart-items-container" class="py-4 overflow-y-auto flex-grow">
+                <!-- Cart items will be dynamically inserted here -->
+            </div>
+            <div class="pt-4 border-t border-gray-200">
+                <!-- Coupon Section -->
+                <div class="mb-4">
+                    <label for="coupon-code" class="block text-sm font-medium text-gray-700 mb-1">Have a discount code?</label>
+                    <div class="flex space-x-2">
+                        <input type="text" id="coupon-code" placeholder="e.g., SAVE10" class="flex-grow p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <button id="apply-coupon-button" class="bg-gray-200 text-gray-700 px-4 rounded-lg font-medium transition duration-200 hover:bg-gray-300">Apply</button>
+                    </div>
+                    <p id="coupon-message" class="text-sm mt-1"></p>
+                </div>
+                <!-- Pricing details -->
+                <div class="flex justify-between items-center text-lg text-gray-700 mb-2">
+                    <span>Subtotal:</span>
+                    <span id="cart-subtotal-price">$0.00</span>
+                </div>
+                <div id="discount-display" class="hidden flex justify-between items-center text-lg text-green-600 font-bold mb-2">
+                    <span>Discount:</span>
+                    <span id="discount-amount">-$0.00</span>
+                </div>
+                <div class="flex justify-between items-center text-xl font-bold text-gray-900 mb-4">
+                    <span>Total:</span>
+                    <span id="cart-total-price">$0.00</span>
+                </div>
+                <button id="checkout-button" class="w-full bg-green-500 text-white py-3 rounded-full font-bold text-lg transition duration-200 hover:bg-green-600">
+                    Checkout
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Placed Modal -->
+    <div id="order-modal" class="fixed inset-0 bg-gray-900 bg-opacity-50 z-50 hidden flex items-center justify-center">
+        <div class="bg-white rounded-2xl shadow-xl p-8 text-center w-11/12 sm:w-2/3 lg:w-1/3">
+            <i class="fas fa-check-circle text-green-500 text-6xl mb-4 animate-pulse"></i>
+            <h3 class="text-2xl font-bold text-gray-800 mb-2">Order Placed Successfully!</h3>
+            <p class="text-gray-600 mb-6">Your delicious meal is on its way. Thank you for your order!</p>
+            <button id="close-order-modal" class="bg-blue-500 text-white py-2 px-6 rounded-full font-medium hover:bg-blue-600 transition-colors duration-200">
+                Close
+            </button>
+        </div>
+    </div>
+
+    <!-- Reservation Modal -->
+    <div id="reservation-modal" class="fixed inset-0 bg-gray-900 bg-opacity-50 z-50 hidden flex items-center justify-center">
+        <div class="bg-white rounded-2xl shadow-xl p-6 w-11/12 sm:w-2/3 lg:w-1/2">
+            <div class="flex justify-between items-center pb-4 border-b border-gray-200">
+                <h3 class="text-2xl font-bold text-gray-800">Book a Table</h3>
+                <button id="close-reservation-modal" class="text-gray-400 hover:text-gray-600 transition-colors">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <form id="reservation-form" class="py-6 space-y-4">
+                <div>
+                    <label for="name" class="block text-sm font-medium text-gray-700">Name</label>
+                    <input type="text" id="name" name="name" required class="mt-1 block w-full p-2 border border-gray-300 rounded-lg">
+                </div>
+                <div>
+                    <label for="party-size" class="block text-sm font-medium text-gray-700">Party Size</label>
+                    <input type="number" id="party-size" name="party-size" required min="1" class="mt-1 block w-full p-2 border border-gray-300 rounded-lg">
+                </div>
+                <div>
+                    <label for="date" class="block text-sm font-medium text-gray-700">Date</label>
+                    <input type="date" id="date" name="date" required class="mt-1 block w-full p-2 border border-gray-300 rounded-lg">
+                </div>
+                <div>
+                    <label for="time" class="block text-sm font-medium text-gray-700">Time</label>
+                    <input type="time" id="time" name="time" required class="mt-1 block w-full p-2 border border-gray-300 rounded-lg">
+                </div>
+                <button type="submit" class="w-full bg-green-500 text-white py-3 rounded-full font-bold text-lg hover:bg-green-600 transition-colors">
+                    Confirm Reservation
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Admin Modal -->
+    <div id="admin-modal" class="fixed inset-0 bg-gray-900 bg-opacity-50 z-50 hidden flex items-center justify-center">
+        <div class="bg-white rounded-2xl shadow-xl p-6 w-11/12 sm:w-3/4 lg:w-2/3 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center pb-4 border-b border-gray-200">
+                <h3 class="text-2xl font-bold text-gray-800">Admin Panel</h3>
+                <button id="close-admin-modal" class="text-gray-400 hover:text-gray-600 transition-colors">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <div class="py-6 space-y-6">
+                <!-- Add/Edit Item Form -->
+                <div>
+                    <h4 class="text-xl font-semibold mb-4">Add/Edit Menu Item</h4>
+                    <form id="menu-item-form" class="space-y-4">
+                        <input type="hidden" id="item-id">
+                        <div>
+                            <label for="item-name" class="block text-sm font-medium text-gray-700">Name</label>
+                            <input type="text" id="item-name" required class="mt-1 block w-full p-2 border border-gray-300 rounded-lg">
+                        </div>
+                        <div>
+                            <label for="item-price" class="block text-sm font-medium text-gray-700">Price</label>
+                            <input type="number" id="item-price" step="0.01" required class="mt-1 block w-full p-2 border border-gray-300 rounded-lg">
+                        </div>
+                        <div>
+                            <label for="item-category" class="block text-sm font-medium text-gray-700">Category</label>
+                            <select id="item-category" required class="mt-1 block w-full p-2 border border-gray-300 rounded-lg">
+                                <option value="pizza">Pizza</option>
+                                <option value="burgers">Burgers</option>
+                                <option value="drinks">Drinks</option>
+                                <option value="desserts">Desserts</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="item-description" class="block text-sm font-medium text-gray-700">Description</label>
+                            <textarea id="item-description" rows="2" required class="mt-1 block w-full p-2 border border-gray-300 rounded-lg"></textarea>
+                        </div>
+                        <div>
+                            <label for="item-image" class="block text-sm font-medium text-gray-700">Image URL</label>
+                            <input type="text" id="item-image" required class="mt-1 block w-full p-2 border border-gray-300 rounded-lg">
+                        </div>
+                        <div class="flex justify-end space-x-2">
+                            <button type="submit" class="bg-blue-500 text-white py-2 px-4 rounded-full font-bold hover:bg-blue-600 transition-colors">Save Item</button>
+                            <button type="button" id="cancel-edit" class="hidden bg-gray-500 text-white py-2 px-4 rounded-full font-bold hover:bg-gray-600 transition-colors">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+
+                <hr class="border-gray-200">
+
+                <!-- Current Menu Items Table -->
+                <div>
+                    <h4 class="text-xl font-semibold mb-4">Current Menu Items</h4>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Price</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-menu-table" class="bg-white divide-y divide-gray-200">
+                                <!-- Admin menu items will be dynamically inserted here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Reviews Modal -->
+    <div id="reviews-modal" class="fixed inset-0 bg-gray-900 bg-opacity-50 z-50 hidden flex items-center justify-center">
+        <div class="bg-white rounded-2xl shadow-xl p-6 w-11/12 sm:w-2/3 lg:w-1/2 max-h-[80vh] flex flex-col">
+            <div class="flex justify-between items-center pb-4 border-b border-gray-200">
+                <h3 class="text-2xl font-bold text-gray-800" id="reviews-modal-title">Reviews</h3>
+                <button id="close-reviews-modal" class="text-gray-400 hover:text-gray-600 transition-colors">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <div id="reviews-container" class="py-4 overflow-y-auto flex-grow">
+                <!-- Reviews will be dynamically inserted here -->
+            </div>
+            <div class="pt-4 border-t border-gray-200 mt-auto">
+                <h4 class="text-lg font-semibold mb-2">Leave a Review</h4>
+                <form id="review-form" class="space-y-4">
+                    <div class="flex items-center space-x-2">
+                        <label class="font-medium text-gray-700">Rating:</label>
+                        <div class="flex space-x-1" id="review-stars">
+                            <i class="far fa-star text-yellow-400 cursor-pointer" data-rating="1"></i>
+                            <i class="far fa-star text-yellow-400 cursor-pointer" data-rating="2"></i>
+                            <i class="far fa-star text-yellow-400 cursor-pointer" data-rating="3"></i>
+                            <i class="far fa-star text-yellow-400 cursor-pointer" data-rating="4"></i>
+                            <i class="far fa-star text-yellow-400 cursor-pointer" data-rating="5"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <textarea id="review-text" rows="3" placeholder="Write your review here..." class="block w-full p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                    </div>
+                    <button type="submit" class="w-full bg-green-500 text-white py-2 rounded-full font-bold hover:bg-green-600 transition-colors">Submit Review</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- DATA STRUCTURES ---
+            // Using in-memory arrays to simulate a database.
+            // WARNING: Data will be lost on page refresh.
+            let menuItems = [
+                { id: 1, name: "Classic Pepperoni Pizza", price: 12.99, category: "pizza", description: "A timeless classic with rich tomato sauce, mozzarella, and spicy pepperoni.", image: "https://bing.com/th?id=OSK.0ce614d9cb6df776138bf4ac3ba5cd39" },
+                { id: 2, name: "BBQ Chicken Burger", price: 10.50, category: "burgers", description: "Grilled chicken breast with tangy BBQ sauce, melted cheese, and fresh lettuce.", image: "https://bing.com/th?id=OSK.22e09b346d04247eb0a76ed311965de3" },
+                { id: 3, name: "Spicy Jalapeño Pizza", price: 13.99, category: "pizza", description: "For those who love a kick! Topped with jalapeños, onions, and black olives.", image: "https://bing.com/th?id=OSK.aa73136d548807e5686fd5716faca4f6" },
+                { id: 4, name: "Vegetarian Delight Burger", price: 9.75, category: "burgers", description: "A juicy veggie patty topped with fresh avocado, tomato, and a special sauce.", image: "https://bing.com/th?id=OSK.fc6c99a9cef952c6a0b2465a52fde4d3" },
+                { id: 5, name: "Soda", price: 2.50, category: "drinks", description: "Your choice of classic soda flavors to quench your thirst.", image: "https://thfvnext.bing.com/th/id/OIP.-9YU-uPJX4n7sPYF8mm2mwHaHa?w=173&h=180&c=7&r=0&o=7&cb=thfvnext&pid=1.7&rm=3" },
+                { id: 6, name: "Chocolate Lava Cake", price: 6.99, category: "desserts", description: "Warm chocolate cake with a gooey, molten center. Served with a scoop of vanilla ice cream.", image: "https://thfvnext.bing.com/th/id/OIP.nV8JyPGdRpJGqJnJMMUsywHaLH?w=203&h=304&c=7&r=0&o=7&cb=thfvnext&pid=1.7&rm=3" }
+            ];
+
+            let reviews = [
+                { itemId: 1, rating: 5, text: "The best pizza I've ever had! Truly classic and delicious." },
+                { itemId: 1, rating: 4, text: "Great pepperoni, but a little too greasy for me." },
+                { itemId: 2, rating: 5, text: "Amazing burger, love the BBQ sauce." }
+            ];
+
+            let cart = [];
+            let discount = 0;
+            const validCoupon = "SAVE10"; // Hardcoded coupon code
+
+            // --- DOM ELEMENTS ---
+            const menuContainer = document.getElementById('menu-container');
+            const cartItemsContainer = document.getElementById('cart-items-container');
+            const cartSubtotalPrice = document.getElementById('cart-subtotal-price');
+            const discountAmount = document.getElementById('discount-amount');
+            const discountDisplay = document.getElementById('discount-display');
+            const cartTotalPrice = document.getElementById('cart-total-price');
+            const cartCountSpan = document.getElementById('cart-count');
+            const cartModal = document.getElementById('cart-modal');
+            const orderModal = document.getElementById('order-modal');
+            const reservationModal = document.getElementById('reservation-modal');
+            const adminModal = document.getElementById('admin-modal');
+            const reviewsModal = document.getElementById('reviews-modal');
+            const reviewsContainer = document.getElementById('reviews-container');
+
+            const cartButton = document.getElementById('cart-button');
+            const checkoutButton = document.getElementById('checkout-button');
+            const closeCartModalButton = document.getElementById('close-cart-modal');
+            const closeOrderModalButton = document.getElementById('close-order-modal');
+            const reservationButton = document.getElementById('reservation-button');
+            const closeReservationModalButton = document.getElementById('close-reservation-modal');
+            const adminButton = document.getElementById('admin-button');
+            const closeAdminModalButton = document.getElementById('close-admin-modal');
+            const closeReviewsModalButton = document.getElementById('close-reviews-modal');
+
+            const couponCodeInput = document.getElementById('coupon-code');
+            const applyCouponButton = document.getElementById('apply-coupon-button');
+            const couponMessage = document.getElementById('coupon-message');
+            const reservationForm = document.getElementById('reservation-form');
+            const menuItemForm = document.getElementById('menu-item-form');
+            const adminMenuTable = document.getElementById('admin-menu-table');
+            
+            let currentReviewItemId = null; // To track which item is being reviewed
+
+            // --- HELPER FUNCTIONS ---
+
+            // Function to render a star rating
+            function getStarRating(rating) {
+                let stars = '';
+                for (let i = 0; i < 5; i++) {
+                    if (i < rating) {
+                        stars += `<i class="fas fa-star text-yellow-400"></i>`;
+                    } else {
+                        stars += `<i class="far fa-star text-yellow-400"></i>`;
+                    }
+                }
+                return stars;
+            }
+
+            // Function to calculate average rating
+            function getAverageRating(itemId) {
+                const itemReviews = reviews.filter(r => r.itemId === itemId);
+                if (itemReviews.length === 0) return 0;
+                const totalRating = itemReviews.reduce((sum, r) => sum + r.rating, 0);
+                return totalRating / itemReviews.length;
+            }
+
+            // Function to render menu items based on category
+            function renderMenuItems(category) {
+                menuContainer.innerHTML = '';
+                const itemsToRender = category === 'all' ? menuItems : menuItems.filter(item => item.category === category);
+
+                itemsToRender.forEach(item => {
+                    const avgRating = getAverageRating(item.id);
+                    const totalReviews = reviews.filter(r => r.itemId === item.id).length;
+                    const itemCard = document.createElement('div');
+                    itemCard.classList.add('menu-item-card', 'bg-white', 'rounded-2xl', 'shadow-lg', 'overflow-hidden', 'flex', 'flex-col');
+                    itemCard.innerHTML = `
+                        <img src="${item.image}" alt="${item.name}" class="w-full h-48 object-cover object-center">
+                        <div class="p-6 flex-grow">
+                            <h3 class="text-xl font-bold text-gray-800 mb-2">${item.name}</h3>
+                            <div class="flex items-center space-x-2 mb-2">
+                                <div class="text-sm">
+                                    ${getStarRating(Math.round(avgRating))}
+                                </div>
+                                <span class="text-sm text-gray-500">(${totalReviews} reviews)</span>
+                            </div>
+                            <p class="text-gray-600 text-sm mb-4">${item.description}</p>
+                            <div class="flex items-center justify-between mt-auto">
+                                <span class="text-2xl font-bold text-gray-900">$${item.price.toFixed(2)}</span>
+                                <div class="flex space-x-2">
+                                    <button class="add-to-cart-button bg-blue-500 text-white px-4 py-2 rounded-full font-medium transition duration-200 hover:bg-blue-600" data-id="${item.id}">
+                                        Add to Cart
+                                    </button>
+                                    <button class="view-reviews-button bg-gray-200 text-gray-700 w-10 h-10 rounded-full transition-colors duration-200 hover:bg-gray-300" data-id="${item.id}">
+                                        <i class="fas fa-star"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    menuContainer.appendChild(itemCard);
+                });
+            }
+
+            // Function to update the shopping cart UI
+            function updateCartUI() {
+                cartItemsContainer.innerHTML = '';
+                let subtotal = 0;
+
+                if (cart.length === 0) {
+                    cartItemsContainer.innerHTML = '<p class="text-center text-gray-500 italic">Your cart is empty.</p>';
+                    checkoutButton.disabled = true;
+                    checkoutButton.classList.add('opacity-50', 'cursor-not-allowed');
+                } else {
+                    checkoutButton.disabled = false;
+                    checkoutButton.classList.remove('opacity-50', 'cursor-not-allowed');
+                    cart.forEach(item => {
+                        const cartItem = document.createElement('div');
+                        cartItem.classList.add('flex', 'items-center', 'justify-between', 'border-b', 'border-gray-100', 'py-4');
+                        cartItem.innerHTML = `
+                            <div class="flex items-center space-x-4">
+                                <img src="${item.image}" alt="${item.name}" class="w-16 h-16 rounded-lg object-cover">
+                                <div class="flex-grow">
+                                    <h4 class="font-semibold text-gray-800">${item.name}</h4>
+                                    <p class="text-sm text-gray-600">$${item.price.toFixed(2)}</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <button class="cart-quantity-button minus bg-gray-200 text-gray-700 w-8 h-8 rounded-full transition-colors hover:bg-gray-300" data-id="${item.id}">-</button>
+                                <span class="font-medium text-gray-800 w-6 text-center">${item.quantity}</span>
+                                <button class="cart-quantity-button plus bg-gray-200 text-gray-700 w-8 h-8 rounded-full transition-colors hover:bg-gray-300" data-id="${item.id}">+</button>
+                                <button class="remove-from-cart-button bg-red-500 text-white w-8 h-8 rounded-full transition-colors hover:bg-red-600" data-id="${item.id}">
+                                    <i class="fas fa-trash-alt text-xs"></i>
+                                </button>
+                            </div>
+                        `;
+                        cartItemsContainer.appendChild(cartItem);
+                        subtotal += item.price * item.quantity;
+                    });
+                }
+
+                const total = subtotal - discount;
+                cartSubtotalPrice.textContent = `$${subtotal.toFixed(2)}`;
+                cartTotalPrice.textContent = `$${total.toFixed(2)}`;
+                const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+                cartCountSpan.textContent = totalItems;
+            }
+
+            // Function to render admin menu items table
+            function renderAdminTable() {
+                adminMenuTable.innerHTML = '';
+                menuItems.forEach(item => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${item.name}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">$${item.price.toFixed(2)}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${item.category}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                            <button class="edit-item-button text-indigo-600 hover:text-indigo-900 transition-colors mr-4" data-id="${item.id}">Edit</button>
+                            <button class="delete-item-button text-red-600 hover:text-red-900 transition-colors" data-id="${item.id}">Delete</button>
+                        </td>
+                    `;
+                    adminMenuTable.appendChild(row);
+                });
+            }
+
+            // Function to display reviews for an item
+            function showReviews(itemId) {
+                const item = menuItems.find(i => i.id === itemId);
+                const itemReviews = reviews.filter(r => r.itemId === itemId);
+                
+                document.getElementById('reviews-modal-title').textContent = `Reviews for ${item.name}`;
+                reviewsContainer.innerHTML = '';
+
+                if (itemReviews.length === 0) {
+                    reviewsContainer.innerHTML = '<p class="text-center text-gray-500 italic">No reviews yet. Be the first!</p>';
+                } else {
+                    itemReviews.forEach(review => {
+                        const reviewCard = document.createElement('div');
+                        reviewCard.classList.add('bg-gray-50', 'rounded-xl', 'p-4', 'mb-4');
+                        reviewCard.innerHTML = `
+                            <div class="flex items-center mb-2">
+                                <div class="text-sm mr-2">${getStarRating(review.rating)}</div>
+                                <span class="text-sm text-gray-500">Rated ${review.rating} out of 5</span>
+                            </div>
+                            <p class="text-gray-700 italic">${review.text}</p>
+                        `;
+                        reviewsContainer.appendChild(reviewCard);
+                    });
+                }
+                
+                currentReviewItemId = itemId;
+                reviewsModal.classList.remove('hidden');
+                document.body.classList.add('overflow-hidden');
+            }
+            
+            // --- EVENT LISTENERS ---
+
+            // Event listener for menu category tabs
+            const tabButtons = document.querySelectorAll('.tab-button');
+            tabButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    tabButtons.forEach(btn => {
+                        btn.classList.remove('active', 'bg-gray-200', 'font-semibold');
+                        btn.classList.add('bg-white', 'font-medium');
+                    });
+                    button.classList.add('active', 'bg-gray-200', 'font-semibold');
+                    button.classList.remove('bg-white', 'font-medium');
+                    renderMenuItems(button.dataset.category);
+                });
+            });
+
+            // Event listener for adding items to the cart and viewing reviews
+            menuContainer.addEventListener('click', (e) => {
+                const targetButton = e.target.closest('button');
+                if (!targetButton) return;
+
+                if (targetButton.classList.contains('add-to-cart-button')) {
+                    const itemId = parseInt(targetButton.dataset.id);
+                    const itemToAdd = menuItems.find(item => item.id === itemId);
+                    const existingCartItem = cart.find(item => item.id === itemId);
+
+                    if (existingCartItem) {
+                        existingCartItem.quantity++;
+                    } else {
+                        cart.push({ ...itemToAdd, quantity: 1 });
+                    }
+                    updateCartUI();
+                } else if (targetButton.classList.contains('view-reviews-button')) {
+                    const itemId = parseInt(targetButton.dataset.id);
+                    showReviews(itemId);
+                }
+            });
+
+            // Event listener for updating cart item quantities and removing items
+            cartItemsContainer.addEventListener('click', (e) => {
+                const target = e.target.closest('button');
+                if (!target) return;
+
+                const itemId = parseInt(target.dataset.id);
+                const cartItem = cart.find(item => item.id === itemId);
+
+                if (!cartItem) return;
+
+                if (target.classList.contains('plus')) {
+                    cartItem.quantity++;
+                } else if (target.classList.contains('minus')) {
+                    cartItem.quantity--;
+                    if (cartItem.quantity === 0) {
+                        cart = cart.filter(item => item.id !== itemId);
+                    }
+                } else if (target.classList.contains('remove-from-cart-button')) {
+                    cart = cart.filter(item => item.id !== itemId);
+                }
+                updateCartUI();
+            });
+
+            // Coupon functionality
+            applyCouponButton.addEventListener('click', () => {
+                const code = couponCodeInput.value.trim().toUpperCase();
+                if (code === validCoupon) {
+                    discount = 0.10 * cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+                    discountDisplay.classList.remove('hidden');
+                    discountAmount.textContent = `-$${discount.toFixed(2)}`;
+                    couponMessage.textContent = "Coupon applied successfully!";
+                    couponMessage.classList.remove('text-red-500');
+                    couponMessage.classList.add('text-green-500');
+                    updateCartUI();
+                } else {
+                    discount = 0;
+                    discountDisplay.classList.add('hidden');
+                    couponMessage.textContent = "Invalid coupon code.";
+                    couponMessage.classList.remove('text-green-500');
+                    couponMessage.classList.add('text-red-500');
+                    updateCartUI();
+                }
+            });
+
+            // Reservation form submission
+            reservationForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                // In a real app, this data would be sent to a server.
+                const reservationData = {
+                    name: document.getElementById('name').value,
+                    partySize: document.getElementById('party-size').value,
+                    date: document.getElementById('date').value,
+                    time: document.getElementById('time').value
+                };
+                console.log("Reservation Confirmed:", reservationData);
+                alert("Reservation confirmed! We look forward to seeing you.");
+                closeReservationModalButton.click();
+                reservationForm.reset();
+            });
+
+            // Admin panel functionality
+            menuItemForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const id = document.getElementById('item-id').value;
+                const name = document.getElementById('item-name').value;
+                const price = parseFloat(document.getElementById('item-price').value);
+                const category = document.getElementById('item-category').value;
+                const description = document.getElementById('item-description').value;
+                const image = document.getElementById('item-image').value;
+                
+                if (id) {
+                    // Edit existing item
+                    const index = menuItems.findIndex(item => item.id == id);
+                    if (index !== -1) {
+                        menuItems[index] = { id: parseInt(id), name, price, category, description, image };
+                    }
+                } else {
+                    // Add new item
+                    const newId = menuItems.length > 0 ? Math.max(...menuItems.map(item => item.id)) + 1 : 1;
+                    menuItems.push({ id: newId, name, price, category, description, image });
+                }
+
+                menuItemForm.reset();
+                document.getElementById('item-id').value = '';
+                document.getElementById('cancel-edit').classList.add('hidden');
+                renderMenuItems('all');
+                renderAdminTable();
+            });
+
+            adminMenuTable.addEventListener('click', (e) => {
+                const target = e.target;
+                if (target.classList.contains('edit-item-button')) {
+                    const itemId = parseInt(target.dataset.id);
+                    const itemToEdit = menuItems.find(item => item.id === itemId);
+                    if (itemToEdit) {
+                        document.getElementById('item-id').value = itemToEdit.id;
+                        document.getElementById('item-name').value = itemToEdit.name;
+                        document.getElementById('item-price').value = itemToEdit.price;
+                        document.getElementById('item-category').value = itemToEdit.category;
+                        document.getElementById('item-description').value = itemToEdit.description;
+                        document.getElementById('item-image').value = itemToEdit.image;
+                        document.getElementById('cancel-edit').classList.remove('hidden');
+                    }
+                } else if (target.classList.contains('delete-item-button')) {
+                    const itemId = parseInt(target.dataset.id);
+                    menuItems = menuItems.filter(item => item.id !== itemId);
+                    renderMenuItems('all');
+                    renderAdminTable();
+                }
+            });
+            document.getElementById('cancel-edit').addEventListener('click', () => {
+                menuItemForm.reset();
+                document.getElementById('item-id').value = '';
+                document.getElementById('cancel-edit').classList.add('hidden');
+            });
+
+            // Review submission logic
+            document.getElementById('review-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const rating = parseInt(document.querySelector('#review-stars .fas.fa-star.text-yellow-400:last-of-type').dataset.rating);
+                const reviewText = document.getElementById('review-text').value;
+
+                if (rating && reviewText) {
+                    const newReview = {
+                        itemId: currentReviewItemId,
+                        rating: rating,
+                        text: reviewText
+                    };
+                    reviews.push(newReview);
+                    alert("Review submitted successfully!");
+                    closeReviewsModalButton.click();
+                    renderMenuItems('all'); // Re-render menu to update average ratings
+                } else {
+                    alert("Please provide both a rating and a review text.");
+                }
+            });
+
+            // Star rating selection in reviews modal
+            document.getElementById('review-stars').addEventListener('click', (e) => {
+                const target = e.target.closest('i');
+                if (!target) return;
+
+                const rating = parseInt(target.dataset.rating);
+                document.querySelectorAll('#review-stars i').forEach(star => {
+                    const starRating = parseInt(star.dataset.rating);
+                    if (starRating <= rating) {
+                        star.classList.remove('far');
+                        star.classList.add('fas');
+                    } else {
+                        star.classList.remove('fas');
+                        star.classList.add('far');
+                    }
+                });
+            });
+
+            // --- MODAL FUNCTIONALITY ---
+            cartButton.addEventListener('click', () => { cartModal.classList.remove('hidden'); document.body.classList.add('overflow-hidden'); });
+            closeCartModalButton.addEventListener('click', () => { cartModal.classList.add('hidden'); document.body.classList.remove('overflow-hidden'); });
+            closeOrderModalButton.addEventListener('click', () => { orderModal.classList.add('hidden'); document.body.classList.remove('overflow-hidden'); });
+            checkoutButton.addEventListener('click', () => { cartModal.classList.add('hidden'); orderModal.classList.remove('hidden'); cart = []; updateCartUI(); });
+            reservationButton.addEventListener('click', () => { reservationModal.classList.remove('hidden'); document.body.classList.add('overflow-hidden'); });
+            closeReservationModalButton.addEventListener('click', () => { reservationModal.classList.add('hidden'); document.body.classList.remove('overflow-hidden'); });
+            adminButton.addEventListener('click', () => { adminModal.classList.remove('hidden'); document.body.classList.add('overflow-hidden'); renderAdminTable(); });
+            closeAdminModalButton.addEventListener('click', () => { adminModal.classList.add('hidden'); document.body.classList.remove('overflow-hidden'); });
+            closeReviewsModalButton.addEventListener('click', () => { reviewsModal.classList.add('hidden'); document.body.classList.remove('overflow-hidden'); });
+
+            // Initial render
+            renderMenuItems('all');
+            renderAdminTable();
+        });
+    </script>
+</body>
+</html>
